@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, SafeAreaView, TextInput, TouchableOpacity, Switch } from 'react-native'
 import React, { useState } from 'react'
 import { useNavigation } from '@react-navigation/core';
+import { createNewBucketItem } from '../services/DbService'
 
 const CreateScreen = () => {
     const navigation:any = useNavigation();
@@ -9,6 +10,20 @@ const CreateScreen = () => {
     const [priority, setPriority] = useState(false)
     const [due, setDue] = useState('')
     const [description, setDescription] = useState('')
+    const handleCreation = async () => {
+        //pass all out data to the function
+        //you can add a preloader to show success 
+        //TODO: add validation all fields have been entered / disable button if fields are not added 
+        const items = {title, priority, due, description, isCompleted: false}
+        const success = await createNewBucketItem(items)
+        if (success) {
+            navigation.goBack() //if it was successful it should redirect/ go back home
+            //optional - senddata to the previous screen
+        } else {
+            //TO DO: validation on why
+        }
+    }
+      const formIsValid = title.trim() !== '' && due.trim() !== '' && description.trim() !== '';
 
   return (
     <SafeAreaView >
@@ -48,9 +63,14 @@ const CreateScreen = () => {
                 <Text>Priority?</Text>
             </View>
 
-            <TouchableOpacity style={styles.button} >
-                <Text style={styles.buttonText}>Create Bucket List Item</Text>
-            </TouchableOpacity>
+           <TouchableOpacity 
+          style={[styles.button, !formIsValid && styles.buttonDisabled]}
+      onPress={handleCreation}
+      disabled={!formIsValid}
+    >
+      <Text style={styles.buttonText}>Create Bucket List Item</Text>
+</TouchableOpacity>
+
         
         </View>  
     </SafeAreaView>
@@ -85,5 +105,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row-reverse',
         alignItems: 'center',
         gap: 10,
-    }
+    },
+    buttonDisabled: {
+  backgroundColor: 'gray',
+  opacity: 0.6,
+}
 })
